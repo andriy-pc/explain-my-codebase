@@ -22,16 +22,9 @@ This is a practical, minimal **Retrieval-Augmented Generation (RAG)** system app
 
 ---
 
-## 🗺️ Roadmap
-
-- [ ] Support for `.js` / `.ts` / `.java` / `.go` / `.rs` files
-- [ ] Incremental re-indexing (only re-embed changed files)
-- [ ] Interactive query REPL mode
-- [ ] LLM-generated answers using retrieved chunks as context (full RAG)
-- [ ] Web UI
-
----
-
 ## 📄 License
 
 MIT License. See [LICENSE](./LICENSE) for details.
+
+# How it works
+[More details on how it works can be found here](./HOW_IT_WORKS.md)
