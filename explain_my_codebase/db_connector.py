@@ -31,28 +31,6 @@ class DBConnector:  # pragma: no cover
             logger.info(f"Creating DB folder at \"{str(metadata_dir)}\"")
             metadata_dir.mkdir()
 
-    # @asynccontextmanager
-    # async def generate_in_memory_async_engine(self, orm_base: DeclarativeBase) -> AsyncGenerator[None, None]:
-    #
-    #     # SQLite compatibility
-    #     self._remove_autoincrement_from_metadata(orm_base.metadata)
-    #
-    #     self._in_memory_async_engine = create_async_engine("sqlite+aiosqlite:///:memory:", echo=False)
-    #
-    #     async with self._in_memory_async_engine.begin() as conn:
-    #         await conn.run_sync(orm_base.metadata.create_all)
-    #
-    #     self._in_memory_async_session = async_sessionmaker(self._in_memory_async_engine, expire_on_commit=False)
-    #
-    #     for table_name in orm_base.metadata.tables.keys():
-    #         await self.alter_async_table_to_support_sqlite(table_name, self._in_memory_async_engine)
-    #
-    #     try:
-    #         yield
-    #     finally:
-    #         await self._in_memory_async_engine.dispose()
-    #
-
     @contextmanager
     def generate_sync_engine(self, orm_base: DeclarativeBase): # type: ignore
         # SQLite compatibility
