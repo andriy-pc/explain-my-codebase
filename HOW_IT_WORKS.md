@@ -92,7 +92,7 @@ All embeddings are stored in a **FAISS** (Facebook AI Similarity Search) index o
 
 ## 🛠️ Prerequisites
 
-- Python **3.10+**
+- Python **3.13+**
 - `pip` or a virtual environment manager (`venv`, `conda`, etc.)
 - *(Optional)* An OpenAI API key if using the OpenAI embedding backend
 
@@ -100,10 +100,12 @@ All embeddings are stored in a **FAISS** (Facebook AI Similarity Search) index o
 
 ## 📦 Installation
 
-# TODO: ! add uv instructions
 ```bash
+# Install uv
+pipx install uv
+
 # Create and activate a virtual environment
-python -m venv .venv
+uv venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 
 # Install dependencies
@@ -112,13 +114,15 @@ uv sync --all-groups
 
 ### Dependencies overview
 
-| Package | Purpose |
-|---------|---------|
-| `faiss-cpu` | Vector similarity search |
-| `sentence-transformers` | Local embedding model |
-| `openai` | OpenAI embedding API client |
-| `tiktoken` | Token counting for chunking |
-| `rich` | Pretty terminal output |
+| Package                   | Purpose                     |
+|---------------------------|-----------------------------|
+| `faiss-cpu`               | Vector similarity search    |
+| `sentence-transformers`   | Local embedding model       |
+| `openai`                  | OpenAI embedding API client |
+| `tiktoken`                | Token counting for chunking |
+| `sqlalchemy`              | Metadata storage ORM        |
+| `langchain-text-splitters` | Python text splitter        |
+| `tqdm` | Display embedding progress  |
 
 ---
 
@@ -129,97 +133,39 @@ uv sync --all-groups
 Index a repository using the **local** embedding model:
 
 ```bash
-python main.py index ./my-repo --model local
+python main.py index -t {full path to repo} -b local
 ```
 
 Index using the **OpenAI** embedding model:
 
 ```bash
-OPENAI_API_KEY=sk-... python main.py index ./my-repo --model openai
+OPENAI_API_KEY=sk-... 
+python main.py index -t {full path to repo} -b openai
 ```
 
 Options:
 
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--model` | `local` | Embedding backend: `local` or `openai` |
-| `--chunk-size` | `400` | Target tokens per chunk |
-| `--overlap` | `50` | Overlapping tokens between chunks |
-| `--output` | `./codebase_index` | Directory to save the FAISS index |
+| Flag               | Default            | Description                            |
+|--------------------|--------------------|----------------------------------------|
+| `-t` / `--target`  | `.`                  | Target repo root folder                |
+| `-b` / `--backend` | `local`            | Embedding backend: `local` or `openai` |
 
 ---
 
 ### Step 2 — Query the Index
 
 ```bash
-python main.py query "Where is authentication implemented?"
-```
-
-```bash
-python main.py query "How does the API client handle retries?" --top-k 5
+python main.py query -q "Where is authentication implemented?" -t {full path to repo} -k 3 -b openai
 ```
 
 Options:
 
-| Flag | Default | Description |
-|------|---------|-------------|
-| `--index` | `./codebase_index` | Path to a previously built index |
-| `--top-k` | `3` | Number of results to return |
-| `--model` | `local` | Must match the model used at index time |
+| Flag              | Default | Description                            |
+|-------------------|---------|----------------------------------------|
+| `-q` / `--query`  |         | Question related to repo               |
+| `-t` / `--target` | `.`     | Target repo root folder                |
+| `-b` / `--backend` | `local` | Embedding backend: `local` or `openai` |
+| `-k` | `1`     | Number of search results to display    |
 
----
-
-### Example Output
-
-```
-Query: "Where is authentication implemented?"
-
-─────────────────────────────────────────────────
-Result 1  •  Score: 0.87
-File:  src/auth/jwt_handler.py  (lines 12–54)
-─────────────────────────────────────────────────
-def verify_token(token: str) -> dict:
-    """
-    Decodes and validates a JWT token.
-    Raises AuthError if the token is expired or invalid.
-    """
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        return payload
-    except jwt.ExpiredSignatureError:
-        raise AuthError("Token has expired")
-    ...
-
-─────────────────────────────────────────────────
-Result 2  •  Score: 0.81
-File:  src/middleware/auth_middleware.py  (lines 3–28)
-─────────────────────────────────────────────────
-...
-```
-
-Each result shows:
-- **Relevance score** (cosine similarity, 0–1)
-- **File path** relative to the indexed repo root
-- **Line range** so you can jump directly to it
-- **Raw code snippet** for immediate reading
-
----
-
-## 📁 Project Structure
-
-```
-explain-my-codebase/
-├── main.py                  # CLI entry point
-├── indexer/
-│   ├── loader.py            # File discovery and reading
-│   ├── chunker.py           # Token-aware code chunking
-│   └── embedder.py          # Embedding backend (local / OpenAI)
-├── store/
-│   └── faiss_store.py       # FAISS index build, save, load, search
-├── query/
-│   └── retriever.py         # Query embedding + top-k retrieval
-├── requirements.txt
-└── README.md
-```
 ---
 
